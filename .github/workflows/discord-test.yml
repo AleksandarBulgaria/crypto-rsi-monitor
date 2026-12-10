@@ -1,0 +1,30 @@
+name: Discord RSI Test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/discord-test.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send test notification
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from pathlib import Path
+          readings = json.loads(Path("state.json").read_text())
+          message = "TEST — saved readings, not a trading alert\nCrypto RSI Monitor initialized:\n{\n"+",\n".join(f"{symbol!r}: {reading!r}" for symbol, reading in readings.items())+"\n}"
+          req = urllib.request.Request(os.environ["DISCORD_WEBHOOK_URL"], data=json.dumps({"content":message}).encode(), headers={"Content-Type":"application/json","User-Agent":"RSIMonitor/1.0"})
+          try:
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  print("Discord delivery HTTP",response.status)
+          except Exception:
+              raise RuntimeError("Discord delivery failed") from None
+          PY
