@@ -1,0 +1,32 @@
+name: Test Discord Alerts
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send labeled test alerts
+        env:
+          MOVEMENT: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NEWS: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse
+          tests=[
+              (os.environ["MOVEMENT"],None,"TEST ONLY — Simulated BTC volatility: +1.2% in 15m, range 3x normal, volume 4x normal. Not real market data."),
+              (os.environ["NEWS"],"1580563381298139237","TEST ONLY — Crypto News delivery check. Not a real news event."),
+              (os.environ["NEWS"],"1580564467861819504","TEST ONLY — Fed & Macro News delivery check. Not a real news event.")]
+          failed=False
+          for i,(url,thread,msg) in enumerate(tests):
+              params={"wait":"true"}
+              if thread: params["thread_id"]=thread
+              try:
+                  req=urllib.request.Request(url+(" &" .strip() if "?" in url else "?")+urllib.parse.urlencode(params),data=json.dumps({"content":msg,"allowed_mentions":{"parse":[]}}).encode(),headers={"Content-Type":"application/json","User-Agent":"MonitorTest/1.0"})
+                  with urllib.request.urlopen(req,timeout=25) as response:
+                      print("Test",i+1,"HTTP",response.status)
+              except Exception as exc:
+                  print("Test",i+1,"failed",type(exc).__name__)
+                  failed=True
+          if failed: raise SystemExit(1)
+          PY
