@@ -22,7 +22,7 @@ for symbol in ("BTCUSDT","ETHUSDT"):
         if drop>=5:
             alerts.append(f"RSI DROP {symbol}: {old['rsi']:.2f} -> {rsi:.2f} (-{drop:.2f} points), price {prices[-1]:,.2f} USDT. Daily RSI(14).")
 if not previous:
-    alerts.append("Crypto RSI Monitor initialized:\n{\n"+",\n".join(f"{symbol!r}: {reading!r}" for symbol, reading in current.items())+"\n}")
+    alerts.append("Crypto RSI Monitor initialized:\n{\n"+",\n".join(f"{symbol!r}: {{'rsi': {reading['rsi']:.2f}, 'price': {reading['price']!r}}}" for symbol, reading in current.items())+"\n}")
 if alerts:
     req=urllib.request.Request(os.environ["DISCORD_WEBHOOK_URL"],data=json.dumps({"content":"\n".join(alerts)}).encode(),headers={"Content-Type":"application/json","User-Agent":"RSIMonitor/1.0"})
     try:
