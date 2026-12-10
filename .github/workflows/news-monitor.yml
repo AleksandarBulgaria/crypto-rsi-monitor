@@ -1,0 +1,27 @@
+name: Market News Monitor
+on:
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: crypto-rsi-monitor
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check news
+        env:
+          DISCORD_NEWS_WEBHOOK_URL: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}
+        run: python3 news.py
+      - name: Save news state
+        run: |
+          git config user.name 'Market News Monitor'
+          git config user.email 'market-news@users.noreply.github.com'
+          git add news-state.json
+          git diff --cached --quiet || git commit -m 'Update news state'
+          git push
