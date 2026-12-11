@@ -1,12 +1,12 @@
 {
   "BTCUSDT": {
-    "rsi": 31.5743950087124,
-    "price": 48251.3,
-    "last_volatility_candle": 1796905800000
+    "rsi": 29.66835033455176,
+    "price": 46617.69,
+    "last_volatility_candle": 1796967000000
   },
   "ETHUSDT": {
-    "rsi": 34.771243307148765,
-    "price": 1473.62,
-    "last_volatility_candle": 1796905800000
+    "rsi": 33.28904373149251,
+    "price": 1444.47,
+    "last_volatility_candle": 1796967000000
   }
 }
