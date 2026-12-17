@@ -1,0 +1,28 @@
+name: Test News Analysis
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send two labeled real-news tests
+        env:
+          DISCORD_NEWS_WEBHOOK_URL: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          tree=ast.parse(Path("news.py").read_text())
+          tree.body=[n for n in tree.body if not isinstance(n,ast.For) and not (isinstance(n,ast.Expr) and isinstance(n.value,ast.Call))]
+          ns={}
+          exec(compile(tree,"news.py","exec"),ns)
+          tests=[
+              ("crypto","Bitcoin ETFs record $778 million in net outflows over four trading days","US spot Bitcoin funds reversed most of the previous week's inflows, indicating fragile demand.","The Block","https://www.theblock.co/news/markets/2026-12-16-bitcoin-stalls-below-44000-etf-outflows-raise-doubts-over-sustained-demand-455803"),
+              ("macro","Fed's Bowman closely watching inflation for clues on next interest rate move","Bowman prioritizes returning inflation to 2% and says future decisions depend on incoming data.","Reuters","https://www.reuters.com/markets/us/feds-bowman-says-closely-watching-inflation-clues-next-rate-move-2026-12-16/")
+          ]
+          for kind,title,description,source,url in tests:
+              ns["send"](kind,"**TEST — Real news, manual replay**\n**"+title+"**\nSource: "+source+" | December 16, 2026\n"+url+ns["analyze"](kind,title,description))
+              print("Delivered test:",kind)
+          PY
